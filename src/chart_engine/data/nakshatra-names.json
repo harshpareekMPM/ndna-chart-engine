@@ -1,0 +1,140 @@
+{
+  "source": "NDNA DESIGN.md section 2 (27-Nakshatra table): English transliteration and Hindi names only. Display names; the nakshatra lords come from jyotish-rules-v1.json, not from this file.",
+  "nakshatras": [
+    {
+      "index": 1,
+      "name": "Ashwini",
+      "name_hi": "अश्विनी"
+    },
+    {
+      "index": 2,
+      "name": "Bharani",
+      "name_hi": "भरणी"
+    },
+    {
+      "index": 3,
+      "name": "Krittika",
+      "name_hi": "कृत्तिका"
+    },
+    {
+      "index": 4,
+      "name": "Rohini",
+      "name_hi": "रोहिणी"
+    },
+    {
+      "index": 5,
+      "name": "Mrigashira",
+      "name_hi": "मृगशिरा"
+    },
+    {
+      "index": 6,
+      "name": "Ardra",
+      "name_hi": "आर्द्रा"
+    },
+    {
+      "index": 7,
+      "name": "Punarvasu",
+      "name_hi": "पुनर्वसु"
+    },
+    {
+      "index": 8,
+      "name": "Pushya",
+      "name_hi": "पुष्य"
+    },
+    {
+      "index": 9,
+      "name": "Ashlesha",
+      "name_hi": "आश्लेषा"
+    },
+    {
+      "index": 10,
+      "name": "Magha",
+      "name_hi": "मघा"
+    },
+    {
+      "index": 11,
+      "name": "Purva Phalguni",
+      "name_hi": "पूर्वाफाल्गुनी"
+    },
+    {
+      "index": 12,
+      "name": "Uttara Phalguni",
+      "name_hi": "उत्तराफाल्गुनी"
+    },
+    {
+      "index": 13,
+      "name": "Hasta",
+      "name_hi": "हस्त"
+    },
+    {
+      "index": 14,
+      "name": "Chitra",
+      "name_hi": "चित्रा"
+    },
+    {
+      "index": 15,
+      "name": "Swati",
+      "name_hi": "स्वाति"
+    },
+    {
+      "index": 16,
+      "name": "Vishakha",
+      "name_hi": "विशाखा"
+    },
+    {
+      "index": 17,
+      "name": "Anuradha",
+      "name_hi": "अनुराधा"
+    },
+    {
+      "index": 18,
+      "name": "Jyeshtha",
+      "name_hi": "ज्येष्ठा"
+    },
+    {
+      "index": 19,
+      "name": "Mula",
+      "name_hi": "मूल"
+    },
+    {
+      "index": 20,
+      "name": "Purva Ashadha",
+      "name_hi": "पूर्वाषाढ़ा"
+    },
+    {
+      "index": 21,
+      "name": "Uttara Ashadha",
+      "name_hi": "उत्तराषाढ़ा"
+    },
+    {
+      "index": 22,
+      "name": "Shravana",
+      "name_hi": "श्रवण"
+    },
+    {
+      "index": 23,
+      "name": "Dhanishta",
+      "name_hi": "धनिष्ठा"
+    },
+    {
+      "index": 24,
+      "name": "Shatabhisha",
+      "name_hi": "शतभिषा"
+    },
+    {
+      "index": 25,
+      "name": "Purva Bhadrapada",
+      "name_hi": "पूर्वाभाद्रपदा"
+    },
+    {
+      "index": 26,
+      "name": "Uttara Bhadrapada",
+      "name_hi": "उत्तराभाद्रपदा"
+    },
+    {
+      "index": 27,
+      "name": "Revati",
+      "name_hi": "रेवती"
+    }
+  ]
+}

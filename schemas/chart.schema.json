@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ndna:chart-service-contract:0.2.0",
+  "title": "NDNA chart service contract (request + response)",
+  "description": "Data-only contract between NDNA and the separate AGPL chart service (ADR 0003). Derived from DESIGN.md section 4 (birth_input, chart_data) and section 9.10 (planet_analysis fields, graha enum). Validate a request against #/$defs/chart_request and a response against #/$defs/chart_response. Since 0.2.0 nakshatra, D9, dignity, combustion and vargottama are always provided, computed from the approved jyotish rules file whose version is in settings.rules_version. Features not built yet are listed in not_yet_provided.",
+  "version": "0.2.0",
+  "$defs": {
+    "graha": {
+      "type": "string",
+      "enum": ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
+    },
+    "sign": {
+      "description": "Sidereal sign (rashi), English name. sign_index 1 = Aries (Mesha) ... 12 = Pisces (Meena), as in DESIGN.md 3.1.",
+      "type": "string",
+      "enum": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+    },
+    "sign_index": { "type": "integer", "minimum": 1, "maximum": 12 },
+    "longitude": {
+      "description": "Sidereal (Lahiri) ecliptic longitude in degrees",
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "degree_in_sign": { "type": "number", "minimum": 0, "exclusiveMaximum": 30 },
+    "house": { "type": "integer", "minimum": 1, "maximum": 12 },
+    "nakshatraPosition": {
+      "description": "Nakshatra of a longitude: index 1 = Ashwini ... 27 = Revati; names as in DESIGN.md section 2; pada 1..4",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "name", "name_hi", "pada"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 1, "maximum": 27 },
+        "name": { "type": "string", "examples": ["Ashwini"] },
+        "name_hi": { "type": "string" },
+        "pada": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    },
+    "dignity": {
+      "description": "First match in the rules' dignity_precedence: exalted, debilitated, moolatrikona, own, else the compound (natural + temporal) relationship with the sign lord: great_friend .. great_enemy",
+      "type": "string",
+      "enum": ["exalted", "moolatrikona", "own", "great_friend", "friend", "neutral", "enemy", "great_enemy", "debilitated"]
+    },
+    "candidate": {
+      "description": "Same shape as DESIGN.md 4 $defs.candidate. from_local is inclusive, to_local is exclusive except at the end of the window. Local civil time at the birthplace, HH:MM:SS.",
+      "type": "object",
+      "required": ["value", "from_local", "to_local"],
+      "properties": {
+        "value": { "type": "string" },
+        "from_local": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$" },
+        "to_local": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d)?$" },
+        "share_of_window": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "not_yet_provided_feature": {
+      "description": "pre_1955_tz_override: the verified pre-1955 Indian time-zone override table (DESIGN.md 3.6, P1-05) is not applied yet; offsets come from IANA only",
+      "type": "string",
+      "enum": ["pre_1955_tz_override"]
+    },
+    "chart_request": {
+      "description": "Minimal birth data needed to calculate the chart. No name, no city text (DPDP minimisation). Birth time is REQUIRED (DESIGN.md 9.1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date_of_birth", "time_of_birth", "latitude", "longitude"],
+      "properties": {
+        "date_of_birth": { "type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time_of_birth": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "24h local civil time at the birthplace (DESIGN.md 4). Required; null is not allowed."
+        },
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "tz": {
+          "type": "string",
+          "minLength": 1,
+          "default": "Asia/Kolkata",
+          "description": "IANA time-zone name for the birthplace",
+          "examples": ["Asia/Kolkata"]
+        }
+      }
+    },
+    "planet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["graha", "longitude", "sign_index", "sign", "degree_in_sign", "house", "speed_deg_per_day", "retrograde",
+                   "nakshatra", "nakshatra_lord", "d9_rashi", "d1_dignity", "d9_dignity", "combust", "vargottama"],
+      "properties": {
+        "graha": { "$ref": "#/$defs/graha" },
+        "longitude": { "$ref": "#/$defs/longitude" },
+        "sign_index": { "$ref": "#/$defs/sign_index" },
+        "sign": { "$ref": "#/$defs/sign" },
+        "degree_in_sign": { "$ref": "#/$defs/degree_in_sign" },
+        "house": { "$ref": "#/$defs/house" },
+        "speed_deg_per_day": { "type": "number", "description": "Sidereal longitude speed; negative = retrograde motion" },
+        "retrograde": { "type": "boolean", "description": "true when speed_deg_per_day < 0; Rahu and Ketu are always true when the rules say nodes.always_retrograde (speed is still reported as computed)" },
+        "nakshatra": { "$ref": "#/$defs/nakshatraPosition" },
+        "nakshatra_lord": { "$ref": "#/$defs/graha" },
+        "d9_rashi": { "$ref": "#/$defs/sign", "description": "Parashari navamsa sign" },
+        "d1_dignity": { "$ref": "#/$defs/dignity" },
+        "d9_dignity": { "$ref": "#/$defs/dignity", "description": "Dignity in the D9: D9 sign of the planet and D9 sign of its dispositor; moolatrikona degrees use the degree within the D9 sign" },
+        "combust": { "type": "boolean", "description": "Angular distance to the Sun <= the rules' orb (retrograde orb for Mercury/Venus when retrograde); Sun, Rahu, Ketu never" },
+        "vargottama": { "type": "boolean", "description": "D1 sign == D9 sign" }
+      }
+    },
+    "chart_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "time", "settings", "ayanamsa_deg", "lagna", "houses", "planets", "lagna_sensitivity", "not_yet_provided"],
+      "properties": {
+        "schema_version": { "type": "string", "const": "0.2.0" },
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resolved_tz", "resolved_utc_offset", "utc_datetime", "offset_source"],
+          "properties": {
+            "resolved_tz": { "type": "string", "examples": ["Asia/Kolkata"] },
+            "resolved_utc_offset": {
+              "type": "string",
+              "pattern": "^[+-]\\d{2}:\\d{2}(:\\d{2})?$",
+              "description": "Shown on the confirmation screen (DESIGN.md 3.6)",
+              "examples": ["+05:30", "+06:30", "+05:53:20"]
+            },
+            "utc_datetime": { "type": "string", "format": "date-time" },
+            "offset_source": {
+              "type": "string",
+              "enum": ["iana", "override_table"],
+              "description": "override_table is reserved for the verified pre-1955 table (P1-05)"
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["zodiac", "ayanamsa", "house_system", "node_type", "ephemeris_mode", "rules_version"],
+          "properties": {
+            "zodiac": { "type": "string", "const": "sidereal" },
+            "ayanamsa": { "type": "string", "const": "lahiri" },
+            "house_system": { "type": "string", "const": "whole_sign" },
+            "node_type": { "type": "string", "enum": ["mean", "true"] },
+            "ephemeris_mode": { "type": "string", "enum": ["moshier", "swiss_files"] },
+            "rules_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Version of the approved jyotish rules file used", "examples": ["1.0.0"] }
+          }
+        },
+        "ayanamsa_deg": { "type": "number", "description": "Lahiri ayanamsa used for this chart, in degrees" },
+        "lagna": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["longitude", "sign_index", "sign", "degree_in_sign", "nakshatra", "nakshatra_lord", "d9_rashi", "vargottama"],
+          "properties": {
+            "longitude": { "$ref": "#/$defs/longitude" },
+            "sign_index": { "$ref": "#/$defs/sign_index" },
+            "sign": { "$ref": "#/$defs/sign" },
+            "degree_in_sign": { "$ref": "#/$defs/degree_in_sign" },
+            "nakshatra": { "$ref": "#/$defs/nakshatraPosition" },
+            "nakshatra_lord": { "$ref": "#/$defs/graha" },
+            "d9_rashi": { "$ref": "#/$defs/sign" },
+            "vargottama": { "type": "boolean" }
+          }
+        },
+        "houses": {
+          "description": "Whole-sign houses from the Lagna; house 1 = Lagna sign",
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["house", "sign_index", "sign"],
+            "properties": {
+              "house": { "$ref": "#/$defs/house" },
+              "sign_index": { "$ref": "#/$defs/sign_index" },
+              "sign": { "$ref": "#/$defs/sign" }
+            }
+          }
+        },
+        "planets": {
+          "description": "All 9 grahas in the order Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu",
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": { "$ref": "#/$defs/planet" }
+        },
+        "lagna_sensitivity": {
+          "description": "DESIGN.md 9.11 #2: does the Lagna sign change within +/- window_minutes of the given time?",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["window_minutes", "lagna_changes_within_window", "candidates"],
+          "properties": {
+            "window_minutes": { "type": "integer", "const": 15 },
+            "lagna_changes_within_window": { "type": "boolean" },
+            "candidates": {
+              "description": "Lagna signs reached within the window, in time order; value = sign name",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/candidate" }
+            }
+          }
+        },
+        "not_yet_provided": {
+          "description": "Features not built yet (their effect is described in not_yet_provided_feature)",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/not_yet_provided_feature" }
+        }
+      }
+    }
+  }
+}

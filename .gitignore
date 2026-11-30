@@ -19,6 +19,8 @@ ephe/
 
 # Never commit customer / birth data
 data/
+# ...except the packaged rule tables (approved Jyotish rules + nakshatra names; no birth data)
+!src/chart_engine/data/
 
 # OS / editor
 .DS_Store

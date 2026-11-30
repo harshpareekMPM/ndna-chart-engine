@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "status": "APPROVED by the user on 30 Nov 2026 (P0-08); publishing in the public chart service approved (P0-27). Professional astrologer review still recommended before launch.",
+  "basis": "Classical Parashari conventions (BPHS / Surya Siddhanta orbs). Values chosen to match the conventions of the jyotish skill the user already validates charts with. Data only; no code copied.",
+  "signs": ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"],
+  "sign_lords": ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter"],
+  "ayanamsa": "lahiri (Swiss Ephemeris SIDM_LAHIRI, true/with nutation)",
+  "nodes": {
+    "type": "mean",
+    "ketu": "rahu + 180",
+    "always_retrograde": true
+  },
+  "nakshatra": {
+    "count": 27,
+    "span_deg": 13.333333333333334,
+    "pada_span_deg": 3.3333333333333335,
+    "lord_sequence": ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"],
+    "lord_rule": "lord = lord_sequence[(index0) mod 9]"
+  },
+  "navamsa_d9": {
+    "method": "parashari",
+    "rule": "d9_sign_index0 = (sign_index0 * 9 + floor(degree_in_sign / (30/9))) mod 12"
+  },
+  "exaltation": {
+    "Sun": {"sign": "Aries", "deep_deg": 10},
+    "Moon": {"sign": "Taurus", "deep_deg": 3},
+    "Mars": {"sign": "Capricorn", "deep_deg": 28},
+    "Mercury": {"sign": "Virgo", "deep_deg": 15},
+    "Jupiter": {"sign": "Cancer", "deep_deg": 5},
+    "Venus": {"sign": "Pisces", "deep_deg": 27},
+    "Saturn": {"sign": "Libra", "deep_deg": 20},
+    "Rahu": {"sign": "Taurus", "deep_deg": 20},
+    "Ketu": {"sign": "Scorpio", "deep_deg": 20}
+  },
+  "debilitation_rule": "the sign opposite (7th from) the exaltation sign",
+  "moolatrikona": {
+    "Sun": {"sign": "Leo", "from_deg": 0, "to_deg": 20},
+    "Moon": {"sign": "Taurus", "from_deg": 3, "to_deg": 30},
+    "Mars": {"sign": "Aries", "from_deg": 0, "to_deg": 12},
+    "Mercury": {"sign": "Virgo", "from_deg": 15, "to_deg": 20},
+    "Jupiter": {"sign": "Sagittarius", "from_deg": 0, "to_deg": 10},
+    "Venus": {"sign": "Libra", "from_deg": 0, "to_deg": 15},
+    "Saturn": {"sign": "Aquarius", "from_deg": 0, "to_deg": 20}
+  },
+  "moolatrikona_range_rule": "from_deg inclusive, to_deg exclusive",
+  "own_signs": {
+    "Sun": ["Leo"], "Moon": ["Cancer"], "Mars": ["Aries", "Scorpio"], "Mercury": ["Gemini", "Virgo"],
+    "Jupiter": ["Sagittarius", "Pisces"], "Venus": ["Taurus", "Libra"], "Saturn": ["Capricorn", "Aquarius"],
+    "Rahu": ["Aquarius"], "Ketu": ["Scorpio"]
+  },
+  "dignity_precedence": ["exalted", "debilitated", "moolatrikona", "own", "compound_relationship"],
+  "natural_relationship": {
+    "Sun":     {"friends": ["Moon", "Mars", "Jupiter"], "enemies": ["Venus", "Saturn"]},
+    "Moon":    {"friends": ["Sun", "Mercury"], "enemies": []},
+    "Mars":    {"friends": ["Sun", "Moon", "Jupiter"], "enemies": ["Mercury"]},
+    "Mercury": {"friends": ["Sun", "Venus"], "enemies": ["Moon"]},
+    "Jupiter": {"friends": ["Sun", "Moon", "Mars"], "enemies": ["Mercury", "Venus"]},
+    "Venus":   {"friends": ["Mercury", "Saturn"], "enemies": ["Sun", "Moon"]},
+    "Saturn":  {"friends": ["Mercury", "Venus"], "enemies": ["Sun", "Moon", "Mars"]},
+    "Rahu":    {"friends": ["Mercury", "Venus", "Saturn"], "enemies": ["Sun", "Moon", "Mars"]},
+    "Ketu":    {"friends": ["Mars", "Venus", "Saturn"], "enemies": ["Sun", "Moon"]}
+  },
+  "natural_relationship_rule": "any planet not listed as friend or enemy is neutral",
+  "temporal_relationship": {
+    "friend_if_dispositor_in_house_from_planet": [2, 3, 4, 10, 11, 12],
+    "otherwise": "enemy"
+  },
+  "compound_relationship": {
+    "score": "natural (+1 friend / 0 neutral / -1 enemy) + temporal (+1 / -1)",
+    "labels": {"2": "great_friend", "1": "friend", "0": "neutral", "-1": "enemy", "-2": "great_enemy"}
+  },
+  "combustion_orbs_deg": {
+    "Moon": 12, "Mars": 17, "Mercury": 14, "Jupiter": 11, "Venus": 10, "Saturn": 15
+  },
+  "combustion_orbs_retrograde_deg": {"Mercury": 12, "Venus": 8},
+  "combustion_rule": "combust if angular distance to the Sun <= orb; Sun, Rahu, Ketu are never combust"
+}
