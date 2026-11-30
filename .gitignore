@@ -1,0 +1,27 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# Swiss Ephemeris data files (download separately from Astrodienst; set SE_EPHE_PATH)
+ephe/
+*.se1
+
+# Never commit customer / birth data
+data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
