@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from chart_engine.main import app
-from tests.conftest import FAKE_LAT, FAKE_LON
+from conftest import FAKE_LAT, FAKE_LON
 
 TOKEN = "k" * 32
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
