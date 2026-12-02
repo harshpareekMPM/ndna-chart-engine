@@ -7,6 +7,8 @@
   astrologer (NDNA TASKS P0-08), so a missing value is a configuration error.
 - ``SOURCE_CODE_URL``: public URL of this service's source code, offered to every network
   user as required by AGPL-3.0 section 13.
+- ``CHART_ENGINE_TOKEN``: **required** for ``POST /chart``: callers must send
+  ``Authorization: Bearer <token>`` (at least 24 characters). Without it, ``/chart`` answers 503.
 """
 
 from __future__ import annotations
@@ -60,3 +62,12 @@ def node_type() -> NodeType:
 
 def source_code_url() -> str:
     return os.environ.get("SOURCE_CODE_URL", "").strip() or DEFAULT_SOURCE_CODE_URL
+
+
+MIN_TOKEN_LENGTH = 24
+
+
+def chart_token() -> str | None:
+    """Shared secret for ``POST /chart``; ``None`` when unset or too short (endpoint then refuses)."""
+    raw = os.environ.get("CHART_ENGINE_TOKEN", "").strip()
+    return raw if len(raw) >= MIN_TOKEN_LENGTH else None

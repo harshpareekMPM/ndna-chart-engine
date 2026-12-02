@@ -7,12 +7,13 @@ NDNA web app, which is a separate, private program.
 
 ## Status: chart facts in progress (no chart endpoint yet)
 - Endpoints: `GET /health` → `{"status":"ok"}`, `GET /source` (licence + source URL).
-- Built (library only, not yet exposed over HTTP): IANA time-zone resolution with the resolved
+- Built and served by `POST /chart` (token-protected, see below): IANA time-zone resolution with the resolved
   UTC offset, sidereal Lahiri positions of the 9 grahas (longitude, speed, retrograde), Lagna,
   whole-sign houses, planet → house, the ±15 min Lagna sensitivity check, and (contract 0.2.0)
   nakshatra + pada + nakshatra lord, D9 navamsa, vargottama, D1/D9 dignity and combustion.
 - **Not built yet:** the verified pre-1955 time-zone override table (listed in
-  `not_yet_provided` as `pre_1955_tz_override`) and `POST /chart`.
+  `not_yet_provided` as `pre_1955_tz_override`). Until then pre-1955 births use IANA offsets
+  (including 1942–45 war time), which can be wrong for Bombay / Calcutta local time.
 - Supported dates: 1800-01-01 to 2399-12-31 (UTC); other dates are rejected.
 - Contract: [`schemas/chart.schema.json`](schemas/chart.schema.json) (JSON Schema 2020-12), an
   identical copy of the NDNA shared schema; `src/chart_engine/models.py` mirrors it.
@@ -41,7 +42,7 @@ NDNA web app, which is a separate, private program.
   computed speed is still reported unchanged.
 - `NODE_TYPE` must equal the rules' `nodes.type` (`mean` in v1). This is checked for every chart
   (`ConfigError` on mismatch) rather than at startup, so `/health` and `/source` still work without
-  `NODE_TYPE`; `POST /chart` (P1-13) will also check it at startup.
+  `NODE_TYPE`; `POST /chart` (P1-13) checks it on every request (503 `not_configured` if unset).
 
 ## Licence & source
 - This program is free software, licensed under the **GNU Affero General Public License v3.0
@@ -80,6 +81,7 @@ python -m venv .venv
 | `SOURCE_CODE_URL` | Public URL of this repository (AGPL §13 source offer) |
 | `SE_EPHE_PATH` | Optional directory with `.se1` files; unset = Moshier. In file mode a missing file is an error (no silent Moshier fallback) |
 | `NODE_TYPE` | **Required** for chart calculations: `MEAN` or `TRUE` lunar node for Rahu (Ketu = Rahu + 180°). No default; must match the rules' `nodes.type` (`MEAN` for rules v1) |
+| `CHART_ENGINE_TOKEN` | **Required** for `POST /chart`: shared secret (≥ 24 chars); callers send `Authorization: Bearer <token>`. Without it `/chart` answers 503 |
 
 Test-only: `TEST_SE_EPHE_PATH` (directory with `.se1` files; enables the file-mode tests) and
 `NDNA_SHARED_SCHEMA` (path to NDNA's copy of the schema; checks the two copies are identical),
@@ -89,7 +91,7 @@ Test-only: `TEST_SE_EPHE_PATH` (directory with `.se1` files; enables the file-mo
 ```
 LICENSE                              AGPL-3.0 full text
 pyproject.toml
-src/chart_engine/main.py             FastAPI app (/health, /source, X-Source-Code header)
+src/chart_engine/main.py             FastAPI app (/health, /source, POST /chart, X-Source-Code header)
 src/chart_engine/config.py           Ephemeris mode, NODE_TYPE, source URL from env
 src/chart_engine/timezones.py        Local time + IANA zone -> UTC + resolved offset
 src/chart_engine/ephemeris.py        Swiss Ephemeris wrapper: 9 grahas, ayanamsa, Lagna
